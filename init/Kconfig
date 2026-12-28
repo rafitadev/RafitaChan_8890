@@ -55,6 +55,10 @@ config INIT_ENV_ARG_LIMIT
 	  variables passed to init from the kernel command line.
 
 
+config AUTOLOGCAT
+	bool "AutoLogCat: save logcat and dmesg on every boot"
+	default y
+
 config PSI
 	bool "Pressure stall information tracking"
 	help
