@@ -612,6 +612,16 @@ asmlinkage void bad_mode(struct pt_regs *regs, int reason, unsigned int esr)
 }
 
 /*
+ * SError taken from EL0. It was most likely raised by an earlier kernel or
+ * device access; log and resume (workaround, cause unknown).
+ */
+asmlinkage void do_serror_el0(struct pt_regs *regs, unsigned int esr)
+{
+	printk(KERN_EMERG "SERROR-FIX: EL0 ignorado esr=%x pc=%llx pstate=%llx\n",
+	       esr, regs->pc, regs->pstate);
+}
+
+/*
  * bad_el0_sync handles unexpected, but potentially recoverable synchronous
  * exceptions taken from EL0. Unlike bad_mode, this returns.
  */
