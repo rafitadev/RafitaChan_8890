@@ -296,6 +296,10 @@ PACK_BOOT_IMG()
 	echo "Building Boot.img for $CR_VARIANT"
 	# Copy Ramdisk
 	cp -rf $CR_RAMDISK/* $CR_AIK
+	# Note7: ramdisk fstab with the first-stage mounts (erofs, then ext4)
+	if [ "$CR_VARIANT" = "$CR_VARIANT_N930" ]; then
+		cp -f $CR_DIR/Cronos/Q_gracelte/ramdisk/fstab.samsungexynos8890 $CR_AIK/ramdisk/
+	fi
 	# Move Compiled kernel and dtb to A.I.K Folder
 	mv $CR_KERNEL $CR_AIK/split_img/boot.img-zImage
 	mv $CR_DTB $CR_AIK/split_img/boot.img-dtb
