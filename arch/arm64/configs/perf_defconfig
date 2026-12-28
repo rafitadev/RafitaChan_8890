@@ -10,3 +10,5 @@ CONFIG_MESSAGE_LOGLEVEL_DEFAULT=3
 # CONFIG_BLOCK_SUPPORT_STLOG is not set
 # CONFIG_MMC_SUPPORT_STLOG is not set
 # CONFIG_CGROUP_DEBUG is not set
+# power efficient workqueues by default (saves power)
+CONFIG_WQ_POWER_EFFICIENT_DEFAULT=y
