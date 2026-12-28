@@ -60,6 +60,11 @@
  * (to see the precise effective timeslice length of your workload,
  *  run vmstat and monitor the context-switches (cs) field)
  */
+#ifdef CONFIG_SCHED_BORE
+/* kernel.sched_bore: 0 turns the BORE penalty off */
+unsigned int sysctl_sched_bore = 1;
+#endif
+
 unsigned int sysctl_sched_latency = 6000000ULL;
 unsigned int normalized_sysctl_sched_latency = 6000000ULL;
 
@@ -704,6 +709,8 @@ void init_task_runnable_average(struct task_struct *p)
 /*
  * Update the current task's runtime statistics.
  */
+#include "bore.h"
+
 static void update_curr(struct cfs_rq *cfs_rq)
 {
 	struct sched_entity *curr = cfs_rq->curr;
@@ -725,6 +732,12 @@ static void update_curr(struct cfs_rq *cfs_rq)
 	curr->sum_exec_runtime += delta_exec;
 	schedstat_add(cfs_rq, exec_clock, delta_exec);
 
+#ifdef CONFIG_SCHED_BORE
+	if (entity_is_task(curr))
+		curr->vruntime += bore_account(curr, delta_exec,
+					calc_delta_fair(delta_exec, curr));
+	else
+#endif
 	curr->vruntime += calc_delta_fair(delta_exec, curr);
 	update_min_vruntime(cfs_rq);
 
@@ -4408,6 +4421,11 @@ static void dequeue_task_fair(struct rq *rq, struct task_struct *p, int flags)
 		update_rq_runnable_avg(rq, 1);
 	}
 	hrtick_update(rq);
+#ifdef CONFIG_SCHED_BORE
+	/* update_curr() already ran from dequeue_entity() */
+	if (flags & DEQUEUE_SLEEP)
+		bore_restart(&p->se);
+#endif
 }
 
 #ifdef CONFIG_SMP
