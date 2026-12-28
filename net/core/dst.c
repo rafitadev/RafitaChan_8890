@@ -301,9 +301,8 @@ void dst_release(struct dst_entry *dst)
 						   (DST_NOCACHE | DST_NOGC);
 
 		newrefcnt = atomic_dec_return(&dst->__refcnt);
-		if (unlikely(newrefcnt < 0))
-			net_warn_ratelimited("%s: dst:%p refcnt:%d\n",
-					     __func__, dst, newrefcnt);
+		WARN_ONCE(newrefcnt < 0, "%s: dst:%p refcnt:%d\n",
+			  __func__, dst, newrefcnt);
 		if (!newrefcnt && unlikely(destroy_after_rcu))
 			call_rcu(&dst->rcu_head, dst_destroy_rcu);
 	}
@@ -316,9 +315,8 @@ void dst_release_immediate(struct dst_entry *dst)
 		int newrefcnt;
 
 		newrefcnt = atomic_dec_return(&dst->__refcnt);
-		if (unlikely(newrefcnt < 0))
-			net_warn_ratelimited("%s: dst:%p refcnt:%d\n",
-					     __func__, dst, newrefcnt);
+		WARN_ONCE(newrefcnt < 0, "%s: dst:%p refcnt:%d\n",
+			  __func__, dst, newrefcnt);
 		if (!newrefcnt)
 			dst_destroy(dst);
 	}
