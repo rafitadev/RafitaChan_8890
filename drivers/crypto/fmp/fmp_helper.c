@@ -9,6 +9,7 @@
  * (at your option) any later version.
  */
 #include <linux/kernel.h>
+#include <linux/string.h>
 
 extern void first_fmp_text(void);
 extern void first_fmp_init(void);
