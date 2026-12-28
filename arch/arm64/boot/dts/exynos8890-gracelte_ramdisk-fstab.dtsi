@@ -1,0 +1,12 @@
+/*
+ * Note7: the first-stage fstab comes from the ramdisk
+ * (fstab.samsungexynos8890), which can list /system as erofs and then ext4.
+ * first_stage_init ignores that file while this DT node exists.
+ */
+/ {
+	firmware {
+		android {
+			/delete-node/ fstab;
+		};
+	};
+};
