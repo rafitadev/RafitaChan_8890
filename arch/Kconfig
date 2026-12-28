@@ -607,4 +607,7 @@ config OLD_SIGACTION
 config COMPAT_OLD_SIGACTION
 	bool
 
+config HAVE_MOVE_PMD
+	bool
+
 source "kernel/gcov/Kconfig"
