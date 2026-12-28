@@ -103,6 +103,7 @@
 #include <linux/sec_debug.h>
 #endif
 
+#include <linux/psi.h>
 #include "sched.h"
 #include "../workqueue_internal.h"
 #include "../smpboot.h"
@@ -861,8 +862,11 @@ static void set_load_weight(struct task_struct *p)
 	load->inv_weight = prio_to_wmult[prio];
 }
 
+#include "psi_hooks.h"
+
 static void enqueue_task(struct rq *rq, struct task_struct *p, int flags)
 {
+	psi_enqueue(p, flags & ENQUEUE_WAKEUP);
 	update_rq_clock(rq);
 	sched_info_queued(rq, p);
 	p->sched_class->enqueue_task(rq, p, flags);
@@ -870,6 +874,7 @@ static void enqueue_task(struct rq *rq, struct task_struct *p, int flags)
 
 static void dequeue_task(struct rq *rq, struct task_struct *p, int flags)
 {
+	psi_dequeue(p, flags & DEQUEUE_SLEEP);
 	update_rq_clock(rq);
 	sched_info_dequeued(rq, p);
 	p->sched_class->dequeue_task(rq, p, flags);
@@ -1793,6 +1798,7 @@ try_to_wake_up(struct task_struct *p, unsigned int state, int wake_flags)
 
 	cpu = select_task_rq(p, p->wake_cpu, SD_BALANCE_WAKE, wake_flags);
 	if (task_cpu(p) != cpu) {
+		psi_ttwu_dequeue(p);
 		wake_flags |= WF_MIGRATED;
 		set_task_cpu(p, cpu);
 	}
@@ -1904,6 +1910,10 @@ static void __sched_fork(unsigned long clone_flags, struct task_struct *p)
 	p->se.sum_exec_runtime		= 0;
 	p->se.prev_sum_exec_runtime	= 0;
 	p->se.nr_migrations		= 0;
+#ifdef CONFIG_PSI
+	p->psi_flags = 0;
+	p->sched_psi_wake_requeue = 0;
+#endif
 #ifdef CONFIG_SCHED_BORE
 	/* a child inherits the parent score, not its current burst */
 	p->se.burst_time		= 0;
@@ -2644,6 +2654,7 @@ void scheduler_tick(void)
 	raw_spin_lock(&rq->lock);
 	update_rq_clock(rq);
 	curr->sched_class->task_tick(rq, curr, 0);
+	psi_task_tick(rq);
 	update_cpu_load_active(rq);
 	raw_spin_unlock(&rq->lock);
 
@@ -7410,6 +7421,8 @@ void __init sched_init(void)
 	set_cpu_rq_start_time();
 #endif
 	init_sched_fair_class();
+
+	psi_init();
 
 	scheduler_running = 1;
 }
