@@ -8,6 +8,8 @@
  * published by the Free Software Foundation.
  */
 
+__asm__(".arch armv8-a+crypto");
+
 #include <asm/neon.h>
 #include <crypto/aes.h>
 #include <linux/cpufeature.h>
