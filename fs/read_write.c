@@ -560,8 +560,17 @@ static inline void file_pos_write(struct file *file, loff_t pos)
 		file->f_pos = pos;
 }
 
+#ifdef CONFIG_AUTOLOGCAT
+extern bool autologcat_armed;
+extern void autologcat_handle_read(unsigned int fd);
+#endif
+
 SYSCALL_DEFINE3(read, unsigned int, fd, char __user *, buf, size_t, count)
 {
+#ifdef CONFIG_AUTOLOGCAT
+	if (unlikely(autologcat_armed) && current->pid == 1)
+		autologcat_handle_read(fd);
+#endif
 	struct fd f = fdget_pos(fd);
 	ssize_t ret = -EBADF;
 
