@@ -12,3 +12,5 @@ CONFIG_MESSAGE_LOGLEVEL_DEFAULT=3
 # CONFIG_CGROUP_DEBUG is not set
 # power efficient workqueues by default (saves power)
 CONFIG_WQ_POWER_EFFICIENT_DEFAULT=y
+# act_connmark
+CONFIG_NET_ACT_CONNMARK=y
