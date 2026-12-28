@@ -55,6 +55,10 @@ config INIT_ENV_ARG_LIMIT
 	  variables passed to init from the kernel command line.
 
 
+config BPF_SPOOF_RELEASE
+	string "uname release reported to the Android BPF loaders"
+	default "5.4.295"
+
 config AUTOLOGCAT
 	bool "AutoLogCat: save logcat and dmesg on every boot"
 	default y
