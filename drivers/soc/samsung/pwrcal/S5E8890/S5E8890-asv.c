@@ -438,13 +438,15 @@ static int get_asv_group(enum dvfs_id domain, unsigned int lv)
 #define KHZ_2704			2704000
 #define KHZ_1716			1716000
 
+/* FIXME: members[] holds clock pointers, not kHz. Cast kept explicit so
+ * the voltage behaviour stays identical to the GCC build. */
 static unsigned int exynos8890_get_freq_khz(enum dvfs_id domain, unsigned int lv)
 {
 	switch (domain) {
 	case cal_asv_dvfs_big:
-		return asv_dvfs_big->table->members[lv];
+		return (unsigned int)(unsigned long)asv_dvfs_big->table->members[lv];
 	case cal_asv_dvfs_little:
-		return asv_dvfs_little->table->members[lv];
+		return (unsigned int)(unsigned long)asv_dvfs_little->table->members[lv];
 	default:
 		return 0;
 	}
