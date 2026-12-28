@@ -21,9 +21,6 @@
 #define HTAB_CREATE_FLAG_MASK						\
 	(BPF_F_NO_PREALLOC | BPF_F_NO_COMMON_LRU | BPF_F_ACCESS_MASK)
 
-#define HTAB_CREATE_FLAG_MASK						\
-	(BPF_F_NO_PREALLOC | BPF_F_RDONLY | BPF_F_WRONLY)
-
 struct bucket {
 	struct hlist_nulls_head head;
 	raw_spinlock_t lock;
