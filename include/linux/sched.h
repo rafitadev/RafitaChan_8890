@@ -1192,6 +1192,12 @@ struct sched_entity {
 
 	u64			nr_migrations;
 
+#ifdef CONFIG_SCHED_BORE
+	u64			burst_time;
+	u8			burst_score;
+	u8			prev_burst_score;
+#endif
+
 #ifdef CONFIG_SCHEDSTATS
 	struct sched_statistics statistics;
 #endif
@@ -3194,4 +3200,8 @@ extern int hp_little_multiplier_ratio;
 
 extern void save_pcpu_tick(int cpu);
 extern void restore_pcpu_tick(int cpu);
+#ifdef CONFIG_SCHED_BORE
+extern unsigned int sysctl_sched_bore;
+#endif
+
 #endif
