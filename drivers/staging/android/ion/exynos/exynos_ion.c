@@ -205,6 +205,10 @@ unsigned int ion_parse_heap_id(unsigned int heap_id_mask, unsigned int flags)
 	pr_debug("%s: heap_id_mask=%#x, flags=%#x\n",
 			__func__, heap_id_mask, flags);
 
+	/* "any heap" (Android 15 Codec2) must not hit a protected carveout */
+	if (heap_id_mask == ~0U)
+		return 1; /* system heap (ion_noncontig_heap) */
+
 	if (heap_id_mask != EXYNOS_ION_HEAP_EXYNOS_CONTIG_MASK)
 		return heap_id_mask;
 
