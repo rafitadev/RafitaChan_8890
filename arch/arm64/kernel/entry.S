@@ -458,7 +458,13 @@ el0_fiq_invalid:
 ENDPROC(el0_fiq_invalid)
 
 el0_error_invalid:
-	inv_entry 0, BAD_ERROR
+	/* SError from EL0: log it and return instead of bad_mode() */
+	kernel_entry 0
+	ct_user_exit
+	mov	x0, sp
+	mrs	x1, esr_el1
+	bl	do_serror_el0
+	b	ret_to_user
 ENDPROC(el0_error_invalid)
 
 #ifdef CONFIG_COMPAT
@@ -467,7 +473,13 @@ el0_fiq_invalid_compat:
 ENDPROC(el0_fiq_invalid_compat)
 
 el0_error_invalid_compat:
-	inv_entry 0, BAD_ERROR, 32
+	/* SError from EL0: log it and return instead of bad_mode() */
+	kernel_entry 0, 32
+	ct_user_exit
+	mov	x0, sp
+	mrs	x1, esr_el1
+	bl	do_serror_el0
+	b	ret_to_user
 ENDPROC(el0_error_invalid_compat)
 #endif
 
