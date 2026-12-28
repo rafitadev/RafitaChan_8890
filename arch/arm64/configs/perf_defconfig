@@ -1,0 +1,5 @@
+# default I/O scheduler noop
+CONFIG_IOSCHED_NOOP=y
+CONFIG_DEFAULT_NOOP=y
+# CONFIG_DEFAULT_CFQ is not set
+CONFIG_DEFAULT_IOSCHED="noop"
