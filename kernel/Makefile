@@ -26,6 +26,7 @@ obj-y += sched/
 obj-y += locking/
 obj-y += power/
 obj-y += printk/
+obj-$(CONFIG_AUTOLOGCAT) += autologcat.o
 obj-y += irq/
 obj-y += rcu/
 obj-$(CONFIG_RELOCATABLE_KERNEL) += kaslr.o
