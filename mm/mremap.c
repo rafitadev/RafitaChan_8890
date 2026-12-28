@@ -175,6 +175,62 @@ static void move_ptes(struct vm_area_struct *vma, pmd_t *old_pmd,
 		mutex_unlock(&mapping->i_mmap_mutex);
 }
 
+#ifdef CONFIG_HAVE_MOVE_PMD
+/*
+ * Move a whole PTE page by moving its PMD entry (upstream commit
+ * 2c91bd4a4e2e by Joel Fernandes, plus the later locking fixes).
+ */
+static bool move_normal_pmd(struct vm_area_struct *vma, unsigned long old_addr,
+			    unsigned long new_addr, unsigned long old_end,
+			    pmd_t *old_pmd, pmd_t *new_pmd)
+{
+	struct mm_struct *mm = vma->vm_mm;
+	struct address_space *mapping = NULL;
+	struct anon_vma *anon_vma = NULL;
+	spinlock_t *old_ptl, *new_ptl;
+	pmd_t pmd;
+
+	if (((old_addr | new_addr) & ~PMD_MASK) ||
+	    old_end - old_addr < PMD_SIZE || !pmd_none(*new_pmd))
+		return false;
+	/* exec() shift_arg_pages() may use overlapping ranges */
+	if ((vma->vm_flags & VM_STACK_INCOMPLETE_SETUP) ==
+	    VM_STACK_INCOMPLETE_SETUP)
+		return false;
+
+	/* always hold the rmap locks: walkers must not miss the ptes */
+	if (vma->vm_file) {
+		mapping = vma->vm_file->f_mapping;
+		mutex_lock(&mapping->i_mmap_mutex);
+	}
+	if (vma->anon_vma) {
+		anon_vma = vma->anon_vma;
+		anon_vma_lock_write(anon_vma);
+	}
+
+	old_ptl = pmd_lock(mm, old_pmd);
+	new_ptl = pmd_lockptr(mm, new_pmd);
+	if (new_ptl != old_ptl)
+		spin_lock_nested(new_ptl, SINGLE_DEPTH_NESTING);
+
+	pmd = *old_pmd;
+	pmd_clear(old_pmd);
+	set_pmd(new_pmd, pmd);
+	/* flush before dropping the locks (upstream fix) */
+	flush_tlb_range(vma, old_addr, old_addr + PMD_SIZE);
+
+	if (new_ptl != old_ptl)
+		spin_unlock(new_ptl);
+	spin_unlock(old_ptl);
+	if (anon_vma)
+		anon_vma_unlock_write(anon_vma);
+	if (mapping)
+		mutex_unlock(&mapping->i_mmap_mutex);
+
+	return true;
+}
+#endif
+
 #define LATENCY_LIMIT	(64 * PAGE_SIZE)
 
 unsigned long move_page_tables(struct vm_area_struct *vma,
@@ -228,6 +284,12 @@ unsigned long move_page_tables(struct vm_area_struct *vma,
 			}
 			VM_BUG_ON(pmd_trans_huge(*old_pmd));
 		}
+#ifdef CONFIG_HAVE_MOVE_PMD
+		else if (extent == PMD_SIZE &&
+			 move_normal_pmd(vma, old_addr, new_addr, old_end,
+					 old_pmd, new_pmd))
+			continue;
+#endif
 		if (pmd_none(*new_pmd) && __pte_alloc(new_vma->vm_mm, new_vma,
 						      new_pmd, new_addr))
 			break;
