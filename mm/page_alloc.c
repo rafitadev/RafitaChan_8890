@@ -14,6 +14,7 @@
  *          (lots of bits borrowed from Ingo Molnar & Andrew Morton)
  */
 
+#include <linux/psi.h>
 #include <linux/stddef.h>
 #include <linux/mm.h>
 #include <linux/swap.h>
@@ -2636,6 +2637,7 @@ __alloc_pages_direct_compact(gfp_t gfp_mask, unsigned int order,
 	int classzone_idx, int migratetype, enum migrate_mode mode,
 	int *contended_compaction, bool *deferred_compaction)
 {
+	unsigned long pflags;
 	struct zone *last_compact_zone = NULL;
 	unsigned long compact_result;
 	struct page *page;
@@ -2644,10 +2646,12 @@ __alloc_pages_direct_compact(gfp_t gfp_mask, unsigned int order,
 		return NULL;
 
 	current->flags |= PF_MEMALLOC;
+	psi_memstall_enter(&pflags);
 	compact_result = try_to_compact_pages(zonelist, order, gfp_mask,
 						nodemask, mode,
 						contended_compaction,
 						&last_compact_zone);
+	psi_memstall_leave(&pflags);
 	current->flags &= ~PF_MEMALLOC;
 
 	switch (compact_result) {
@@ -2719,6 +2723,7 @@ static int
 __perform_reclaim(gfp_t gfp_mask, unsigned int order, struct zonelist *zonelist,
 		  nodemask_t *nodemask)
 {
+	unsigned long pflags;
 	struct reclaim_state reclaim_state;
 	int progress;
 
@@ -2731,7 +2736,9 @@ __perform_reclaim(gfp_t gfp_mask, unsigned int order, struct zonelist *zonelist,
 	reclaim_state.reclaimed_slab = 0;
 	current->reclaim_state = &reclaim_state;
 
+	psi_memstall_enter(&pflags);
 	progress = try_to_free_pages(zonelist, order, gfp_mask, nodemask);
+	psi_memstall_leave(&pflags);
 
 	current->reclaim_state = NULL;
 	lockdep_clear_current_reclaim_state();
