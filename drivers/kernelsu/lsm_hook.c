@@ -5,6 +5,8 @@
 #include <linux/err.h>
 #include <linux/uidgid.h>
 #include <linux/string.h>
+#include <linux/workqueue.h>
+#include <linux/jiffies.h>
 
 #if LINUX_VERSION_CODE > KERNEL_VERSION(4, 10, 0) &&                           \
 	defined(CONFIG_KSU_MANUAL_SU)
@@ -38,6 +40,14 @@ static int ksu_key_permission(key_ref_t key_ref, const struct cred *cred,
 #if defined(CONFIG_KSU_MANUAL_HOOK) && !defined(CONFIG_KSU_SUSFS)
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 8, 0) &&                          \
      defined(CONFIG_KSU_MANUAL_HOOK))
+#define THRONE_DELAY_MS 45000
+
+static void throne_workfn(struct work_struct *work)
+{
+	track_throne(false);
+}
+static DECLARE_DELAYED_WORK(throne_dwork, throne_workfn);
+
 static int ksu_inode_rename(struct inode *old_inode, struct dentry *old_dentry,
 			    struct inode *new_inode, struct dentry *new_dentry)
 {
@@ -75,19 +85,11 @@ static int ksu_inode_rename(struct inode *old_inode, struct dentry *old_dentry,
 		new_dentry->d_iname, buf);
 
 	/*
-	 * RKSU note:
-	 * track_throne(true) only occurs on on_boot_completed event.
-	 * When using this LSM, we must handle it here, else it returns
-	 * ENOENT (-2).
+	 * Scanning from here deadlocks PackageManager at boot: do it later from
+	 * a workqueue. Renames during the wait share one scan.
 	 */
-	static bool did = false;
-	if (ksu_boot_completed && !did) {
-		did = true;
-		track_throne(true);
-		return 0;
-	}
-
-	track_throne(false);
+	queue_delayed_work(system_long_wq, &throne_dwork,
+			   msecs_to_jiffies(THRONE_DELAY_MS));
 
 	return 0;
 }
