@@ -21,6 +21,7 @@
 #include "exynos8890-gracelte_motor.dtsi"
 #include "exynos8890-gracelte_svcled.dtsi"
 #include "exynos8890-gracelte-ccic-s2mm005_00.dtsi"
+#include "exynos8890-gracelte_ramdisk-fstab.dtsi"
 
 / {
 	model = "Samsung UNIVERSAL8890 board based on EXYNOS8890";
