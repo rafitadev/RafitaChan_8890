@@ -70,6 +70,7 @@ CR_CONFIG_ONEUI=oneui_defconfig
 CR_CONFIG_8890=exynos8890_defconfig
 CR_CONFIG_SPLIT=NULL
 CR_CONFIG_CRONOS=cronos_defconfig
+CR_CONFIG_PERF=perf_defconfig
 # Default Config status
 CR_ROOT="0"
 CR_SELINUX="1"
@@ -88,6 +89,7 @@ CR_GCC9=~/Exynos8890-source-tools/compiler/gcc/gcc-arm-9.2-arm64/bin/aarch64-non
 CR_CLANG=~/Exynos8890-source-tools/compiler/clang/proton-clang13-llvm-20210522/bin
 CR_GCC4=~/Exynos8890-source-tools/compiler/gcc/google-gcc-4.9/bin/aarch64-linux-android-
 CR_LINARO=~/Exynos8890-source-tools/compiler/gcc/gcc-linaro-4.9.4-arm64/bin/aarch64-linux-gnu-
+CR_CLANG22=${CR_CLANG22:-~/Exynos8890-source-tools/compiler/clang/clang-22/bin}
 CR_LINARO6=~/Exynos8890-source-tools/compiler/gcc/gcc-linaro-6.5.0-arm64/bin/aarch64-linux-gnu-
 #####################################################
 
@@ -121,6 +123,12 @@ export CLANG_TRIPLE=aarch64-linux-gnu-
 compile="make CC=clang ARCH=arm64"
 export PATH=${CLANG_PATH}:${PATH}
 CR_COMPILER="$CR_CLANG"
+fi
+if [ $CR_COMPILER = "6" ]; then
+export CROSS_COMPILE=${CR_CROSS:-aarch64-linux-gnu-}
+export PATH=${CR_CLANG22}:${PATH}
+compile="make ARCH=arm64 CC=$CR_DIR/scripts/clang22-cc.sh"
+CR_COMPILER="Clang 22"
 fi
 }
 
@@ -195,6 +203,8 @@ BUILD_GENERATE_CONFIG()
   # CronosKernel Custom defconfig
   echo " Copy $CR_CONFIG_CRONOS "
   cat $CR_DIR/arch/$CR_ARCH/configs/$CR_CONFIG_CRONOS >> $CR_DIR/arch/$CR_ARCH/configs/tmp_defconfig
+  echo " Copy $CR_CONFIG_PERF "
+  cat $CR_DIR/arch/$CR_ARCH/configs/$CR_CONFIG_PERF >> $CR_DIR/arch/$CR_ARCH/configs/tmp_defconfig
   # Selinux Never Enforce all targets
   if [ $CR_SELINUX = "1" ]; then
     echo " Building Permissive Kernel"
@@ -311,7 +321,7 @@ PACK_BOOT_IMG()
         echo " Abort "
 	fi
 	# Remove red warning at boot
-	echo -n "SEANDROIDENFORCE" » $CR_AIK/image-new.img
+	echo -n "SEANDROIDENFORCE" >> $CR_AIK/image-new.img
 	# Copy boot.img to Production folder
 	if [ ! -e $CR_PRODUCT ]; then
         mkdir $CR_PRODUCT
@@ -548,8 +558,9 @@ echo "2) $CR_LINARO (Linaro 4.9.4)"
 echo "3) $CR_GCC9 (GCC 9.x)" 
 echo "4) $CR_GCC12 (GCC 12.x)" 
 echo "5) $CR_CLANG (CLANG)" 
+echo "6) $CR_CLANG22 (CLANG 22)" 
 echo " "
-read -p "Please select your compiler (1-5) > " CR_COMPILER
+read -p "Please select your compiler (1-6) > " CR_COMPILER
 echo " "
 echo "1) Selinux Permissive " "2) Selinux Enforcing"
 echo " "
