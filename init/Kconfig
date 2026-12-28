@@ -55,6 +55,16 @@ config INIT_ENV_ARG_LIMIT
 	  variables passed to init from the kernel command line.
 
 
+config PSI
+	bool "Pressure stall information tracking"
+	help
+	  /proc/pressure/{cpu,memory,io} with poll triggers, as used by
+	  Android's lmkd. From android-4.9 (Johannes Weiner), global only.
+
+config PSI_DEFAULT_DISABLED
+	bool "Require boot parameter to enable pressure stall information tracking"
+	depends on PSI
+
 config SCHED_BORE
 	bool "BORE (Burst-Oriented Response Enhancer) for CFS"
 	default y
