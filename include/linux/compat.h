@@ -704,6 +704,8 @@ asmlinkage long compat_sys_sched_rr_get_interval(compat_pid_t pid,
 
 asmlinkage long compat_sys_fanotify_mark(int, unsigned int, __u32, __u32,
 					    int, const char __user *);
+asmlinkage long compat_sys_pidfd_send_signal(int pidfd, int sig,
+		struct compat_siginfo __user *info, unsigned int flags);
 #else
 
 #define is_compat_task() (0)
