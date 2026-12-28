@@ -55,6 +55,14 @@ config INIT_ENV_ARG_LIMIT
 	  variables passed to init from the kernel command line.
 
 
+config SCHED_BORE
+	bool "BORE (Burst-Oriented Response Enhancer) for CFS"
+	default y
+	help
+	  Tasks that run long bursts without sleeping are weighted down, so
+	  that interactive tasks respond faster. kernel.sched_bore=0 turns it
+	  off at run time.
+
 config CROSS_COMPILE
 	string "Cross-compiler tool prefix"
 	help
