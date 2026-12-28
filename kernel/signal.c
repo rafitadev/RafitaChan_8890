@@ -1689,6 +1689,9 @@ bool do_notify_parent(struct task_struct *tsk, int sig)
 	bool autoreap = false;
 	cputime_t utime, stime;
 
+	/* wake up pidfd pollers: the thread group has exited */
+	wake_up_all(&task_pid(tsk)->wait_pidfd);
+
 	BUG_ON(sig == -1);
 
  	/* do_notify_parent_cldstop should have been called instead.  */
