@@ -520,7 +520,7 @@
 				system {
 					compatible = "android,system";
 					dev = "/dev/block/platform/155a0000.ufs/by-name/SYSTEM";
-					type = "erofs";;
+					type = "erofs";
 					mnt_flags = "ro";
 					fsmgr_flags = "wait";
 				};
