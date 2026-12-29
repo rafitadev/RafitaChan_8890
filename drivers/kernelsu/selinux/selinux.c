@@ -1,4 +1,15 @@
 #if LINUX_VERSION_CODE <= KERNEL_VERSION(4, 19, 0)
+
+#if defined(CONFIG_KSU_SUSFS) && LINUX_VERSION_CODE < KERNEL_VERSION(4, 4, 0)
+/* current_sid() is private to hooks.c on this kernel */
+static inline u32 ksu_current_sid(void)
+{
+    const struct task_security_struct *tsec = current_security();
+
+    return tsec->sid;
+}
+#define current_sid ksu_current_sid
+#endif
 bool __maybe_unused is_ksu_transition(const struct task_security_struct *old_tsec,
                                       const struct task_security_struct *new_tsec)
 {
