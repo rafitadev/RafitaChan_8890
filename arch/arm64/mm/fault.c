@@ -253,6 +253,13 @@ static int __kprobes do_page_fault(unsigned long addr, unsigned int esr,
 	unsigned long vm_flags = VM_READ | VM_WRITE | VM_EXEC;
 	unsigned int mm_flags = FAULT_FLAG_ALLOW_RETRY | FAULT_FLAG_KILLABLE;
 
+#ifdef CONFIG_KPROBES
+	/* a fault while single-stepping or in a probe handler */
+	if (!user_mode(regs) && kprobe_running() &&
+	    kprobe_fault_handler(regs, esr))
+		return 0;
+#endif
+
 	tsk = current;
 	mm  = tsk->mm;
 
