@@ -20,6 +20,9 @@ struct nameidata {
 	int		last_type;
 	unsigned	depth;
 	char *saved_names[MAX_NESTED_LINKS + 1];
+#ifdef CONFIG_KSU_SUSFS
+	unsigned int state; /* ND_STATE_* */
+#endif
 };
 
 /*
