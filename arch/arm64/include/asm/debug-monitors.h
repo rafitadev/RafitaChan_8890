@@ -62,6 +62,11 @@
  */
 #define AARCH64_BREAK_MON	0xd4200000
 
+/* kprobes */
+#define BRK64_ESR_MASK		0xFFFF
+#define BRK64_ESR_KPROBES	0x0004
+#define BRK64_OPCODE_KPROBES	(AARCH64_BREAK_MON | (BRK64_ESR_KPROBES << 5))
+
 /*
  * BRK instruction for provoking a fault on purpose
  * Unlike kgdb, #imm16 value with unallocated handler is used for faulting.
