@@ -404,6 +404,8 @@ tsk	.req	x28		// current thread_info
 #ifdef CONFIG_RKP_CFP_JOPP
 VECTOR_ENTRY(vectors)
 #else
+	.globl	__entry_text_start
+__entry_text_start:
 ENTRY(vectors)
 #endif
 	kernel_ventry	1, sync_invalid			// Synchronous EL1t
@@ -1029,6 +1031,9 @@ __ni_sys_trace:
 	mov	x0, sp
 	bl	do_ni_syscall
 	b	__sys_trace_return
+
+	.globl	__entry_text_end
+__entry_text_end:
 
 #ifdef CONFIG_UNMAP_KERNEL_AT_EL0
 /*
