@@ -30,7 +30,15 @@
 #define d_really_is_negative(dentry)	((dentry)->d_inode == NULL)
 
 #ifndef check_add_overflow
+#if defined(__clang__) || __GNUC__ >= 5
 #define check_add_overflow(a, b, d)	__builtin_add_overflow(a, b, d)
+#else	/* GCC 4.9: non-negative operands only */
+#define check_add_overflow(a, b, d) ({		\
+	typeof(*(d)) _a = (a), _b = (b);	\
+	*(d) = _a + _b;				\
+	*(d) < _a;				\
+})
+#endif
 #endif
 
 static inline void *kvmalloc_array(size_t n, size_t size, gfp_t gfp)
