@@ -155,6 +155,10 @@ case "${KCONFIG_CONFIG}" in
 *)
 	# Force using a file from the current directory
 	. "./${KCONFIG_CONFIG}"
+	if [ -n "${CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS}" ]; then
+		kallsymopt="${kallsymopt} --ksu-susfs-symbol-hide"
+	fi
+
 esac
 
 #link vmlinux.o
