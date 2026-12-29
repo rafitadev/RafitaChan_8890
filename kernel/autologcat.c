@@ -25,7 +25,12 @@ static const char autologcat_rc[] =
 	"ls -1dt $$D/boot-* | tail -n +7 | xargs rm -rf; "
 	"echo $$N >> $$D/boots.txt; dmesg > $$B/dmesg-early.txt; "
 	"(while [ x$$(getprop sys.boot_completed) != x1 ]; do sleep 3; done; "
-	"sleep 15; dmesg > $$B/dmesg-booted.txt) & "
+	"sleep 15; dmesg > $$B/dmesg-booted.txt; "
+	/* keep collecting root-manager messages while the system runs */
+	"while true; do "
+	"dmesg | grep -iE 'ksu|kernelsu|throne|manager' >> $$B/ksu.txt; "
+	"sort -u -o $$B/ksu.txt $$B/ksu.txt; "
+	"sleep 5; done) & "
 	"exec logcat -b all -v threadtime -f $$B/logcat.txt -r 8192 -n 3\"\n"
 	"\tuser root\n"
 	"\tgroup root log system shell\n"
