@@ -55,4 +55,8 @@ if FB || SGI_NEWPORT_CONSOLE
 endif
 
 
+config STATE_NOTIFIER
+	bool "Screen on/off state notifier"
+	depends on FB=y
+
 endmenu
