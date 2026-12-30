@@ -345,4 +345,13 @@ config SH_CPU_FREQ
 endmenu
 
 endif
+config CPU_INPUT_BOOST
+	bool "CPU frequency boost on input"
+	depends on CPU_FREQ && INPUT=y && FB=y
+	select STATE_NOTIFIER
+
+config FINGERPRINT_BOOST
+	bool "Boost when the home button wakes the screen"
+	depends on CPU_INPUT_BOOST
+
 endmenu
