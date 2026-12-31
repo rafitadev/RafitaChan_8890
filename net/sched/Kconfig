@@ -308,6 +308,11 @@ config NET_SCH_PIE
 
 	  If unsure, say N.
 
+config NET_SCH_CAKE
+	tristate "Common Applications Kept Enhanced (CAKE)"
+	help
+	  CAKE shaper/AQM (dtaht/sch_cake, GPL-2.0/BSD).
+
 config NET_SCH_INGRESS
 	tristate "Ingress Qdisc"
 	depends on NET_CLS_ACT
