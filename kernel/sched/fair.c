@@ -47,6 +47,7 @@
 #endif /* CONFIG_HMP_VARIABLE_SCALE */
 
 #include "sched.h"
+#include <linux/cpufreq_update_util.h>
 
 /*
  * Targeted preemption latency for CPU-bound tasks:
@@ -2688,6 +2689,27 @@ static inline void __update_group_entity_contrib(struct sched_entity *se)
 	}
 }
 
+#ifdef CONFIG_CPU_FREQ_GOV_SCHEDUTIL
+/* report the local CPU busy ratio to the governor, if one hooked in */
+static inline void cpufreq_update_util(struct rq *rq)
+{
+	struct update_util_data *data;
+	unsigned long util;
+
+	if (cpu_of(rq) != smp_processor_id())
+		return;
+	data = rcu_dereference_sched(__get_cpu_var(cpufreq_update_util_data));
+	if (!data)
+		return;
+	if (rq->rt.rt_nr_running)
+		util = 1024;	/* RT tasks run at full speed */
+	else
+		util = div_u64((u64)rq->avg.runnable_avg_sum << 10,
+			       rq->avg.runnable_avg_period + 1);
+	data->func(data, rq->clock, util, 1024);
+}
+#endif
+
 static inline void update_rq_runnable_avg(struct rq *rq, int runnable)
 {
 	int cpu = -1;	/* not used in normal case */
@@ -2699,6 +2721,9 @@ static inline void update_rq_runnable_avg(struct rq *rq, int runnable)
 				     runnable, cpu);
 	__update_tg_runnable_avg(&rq->avg, &rq->cfs);
 	trace_sched_rq_runnable_ratio(cpu_of(rq), rq->avg.load_avg_ratio);
+#ifdef CONFIG_CPU_FREQ_GOV_SCHEDUTIL
+	cpufreq_update_util(rq);
+#endif
 	trace_sched_rq_runnable_load(cpu_of(rq), rq->cfs.runnable_load_avg);
 }
 #else /* CONFIG_FAIR_GROUP_SCHED */
