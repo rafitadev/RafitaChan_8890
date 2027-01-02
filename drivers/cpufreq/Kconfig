@@ -345,6 +345,14 @@ config SH_CPU_FREQ
 endmenu
 
 endif
+config CPU_FREQ_GOV_SCHEDUTIL
+	bool "'schedutil' cpufreq governor"
+	depends on CPU_FREQ && SMP && FAIR_GROUP_SCHED
+	select IRQ_WORK
+	help
+	  Frequency from scheduler utilization. Selectable at run time;
+	  the default governor does not change.
+
 config CPU_INPUT_BOOST
 	bool "CPU frequency boost on input"
 	depends on CPU_FREQ && INPUT=y && FB=y
