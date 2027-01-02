@@ -40,3 +40,5 @@ CONFIG_FINGERPRINT_BOOST=y
 CONFIG_CRYPTO_LZ4KD=y
 # CAKE qdisc
 CONFIG_NET_SCH_CAKE=y
+# schedutil (selectable; interactive stays the default)
+CONFIG_CPU_FREQ_GOV_SCHEDUTIL=y
